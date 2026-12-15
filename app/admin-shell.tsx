@@ -15,7 +15,7 @@ export async function adminFetch(path: string, options: RequestInit = {}): Promi
     ...options,
     headers,
   });
-  if (response.status === 401 || response.status === 403) {
+  if (response.status === 401) {
     if (typeof window !== "undefined") {
       sessionStorage.removeItem("uiu-admin-authenticated");
       sessionStorage.removeItem("uiu-admin-token");
@@ -23,6 +23,13 @@ export async function adminFetch(path: string, options: RequestInit = {}): Promi
     }
   }
   return response;
+}
+
+export async function logoutAdmin() {
+  const response=await adminFetch('/auth/logout',{method:'POST'});
+  if(!response.ok&&response.status!==401) throw new Error('Unable to revoke session. Please try again.');
+  sessionStorage.removeItem('uiu-admin-authenticated');
+  sessionStorage.removeItem('uiu-admin-token');
 }
 
 export function AdminShell({ title, children }: { title: string; children: ReactNode }) {
@@ -53,15 +60,14 @@ export function AdminShell({ title, children }: { title: string; children: React
           <a href="/contacts">Contacts</a>
           <a href="/reports">Reports</a>
         </nav>
-        <div className="sidebar-footer"><span className="status-dot" />System operational</div>
+        <div className="sidebar-footer">Service status requires verification</div>
       </aside>
       <section className="content">
         <header className="topbar">
           <div><p className="eyebrow">Management portal</p><h1>{title}</h1></div>
-          <button className="logout-button" onClick={() => {
-            sessionStorage.removeItem("uiu-admin-authenticated");
-            sessionStorage.removeItem("uiu-admin-token");
-            router.replace("/login");
+          <button className="logout-button" onClick={async () => {
+            try {await logoutAdmin();router.replace('/login');}
+            catch {window.alert('Unable to log out. Check your connection and try again.');}
           }}>Log out</button>
         </header>
         {children}
@@ -80,13 +86,27 @@ export function DataTable({ columns, rows }: { columns: string[]; rows: string[]
 }
 
 export function useApi<T>(path: string) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    adminFetch(path).then(async (response) => {
-      if (!response.ok) throw new Error("Unable to load data");
-      setData(await response.json() as T);
-    }).catch((requestError: unknown) => setError(requestError instanceof Error ? requestError.message : "Unable to load data"));
-  }, [path]);
-  return { data, error };
+  const [data,setData]=useState<T|null>(null),[error,setError]=useState(''),[version,setVersion]=useState(0);
+  useEffect(()=>{
+    let active=true;const controller=new AbortController();
+    (async()=>{
+      const paged=['/students','/drivers','/routes','/buses','/contacts','/schedules','/assignments','/trips/active','/reports/summary'].includes(path);
+      const items:unknown[]=[];let cursor='';
+      for(let page=0;page<50;page++){
+        const url=paged?`${path}?limit=200${cursor?`&after=${encodeURIComponent(cursor)}`:''}`:path;
+        const response=await adminFetch(url,{signal:controller.signal});
+        if(!response.ok)throw new Error('Unable to load data');
+        const next=await response.json();
+        if(!paged){if(active){setData(next as T);setError('');}return;}
+        if(!Array.isArray(next))throw new Error('Invalid directory response');
+        items.push(...next);const following=response.headers.get('X-Next-Cursor')??'';
+        if(!following){if(active){setData(items as T);setError('');}return;}
+        if(following===cursor)throw new Error('Directory cursor did not advance');
+        cursor=following;
+      }
+      throw new Error('Directory exceeds 10,000 rows; use the paginated API or a dedicated directory search client');
+    })().catch(error=>{if(active)setError(error instanceof Error?error.message:'Unable to load data');});
+    return ()=>{active=false;controller.abort();};
+  },[path,version]);
+  return {data,error,reload:()=>setVersion(previous=>previous+1)};
 }
