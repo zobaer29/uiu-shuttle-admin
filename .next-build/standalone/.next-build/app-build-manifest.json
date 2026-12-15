@@ -12,8 +12,15 @@
       "static/chunks/4bd1b696-c023c6e3521b1417.js",
       "static/chunks/255-73938ce8a8eac1ad.js",
       "static/chunks/main-app-dbdcc96964bc75a7.js",
-      "static/css/fbc69f4938137a45.css",
+      "static/css/ef4c883b0f1f32fa.css",
       "static/chunks/app/layout-2e4104e2450d5bb2.js"
+    ],
+    "/drivers/page": [
+      "static/chunks/webpack-d6bdc80345e18340.js",
+      "static/chunks/4bd1b696-c023c6e3521b1417.js",
+      "static/chunks/255-73938ce8a8eac1ad.js",
+      "static/chunks/main-app-dbdcc96964bc75a7.js",
+      "static/chunks/app/drivers/page-cdb50aa4d997d4dc.js"
     ],
     "/buses/page": [
       "static/chunks/webpack-d6bdc80345e18340.js",
@@ -28,13 +35,6 @@
       "static/chunks/255-73938ce8a8eac1ad.js",
       "static/chunks/main-app-dbdcc96964bc75a7.js",
       "static/chunks/app/contacts/page-0532c8e3b76386ad.js"
-    ],
-    "/drivers/page": [
-      "static/chunks/webpack-d6bdc80345e18340.js",
-      "static/chunks/4bd1b696-c023c6e3521b1417.js",
-      "static/chunks/255-73938ce8a8eac1ad.js",
-      "static/chunks/main-app-dbdcc96964bc75a7.js",
-      "static/chunks/app/drivers/page-cdb50aa4d997d4dc.js"
     ],
     "/login/page": [
       "static/chunks/webpack-d6bdc80345e18340.js",
@@ -71,7 +71,7 @@
       "static/chunks/4bd1b696-c023c6e3521b1417.js",
       "static/chunks/255-73938ce8a8eac1ad.js",
       "static/chunks/main-app-dbdcc96964bc75a7.js",
-      "static/chunks/app/schedules/page-e559e38013dd0374.js"
+      "static/chunks/app/schedules/page-5c616a14867c2956.js"
     ],
     "/trips/page": [
       "static/chunks/webpack-d6bdc80345e18340.js",
