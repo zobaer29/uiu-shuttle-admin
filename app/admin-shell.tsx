@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 export const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:3001";
 
@@ -17,7 +17,6 @@ export async function adminFetch(path: string, options: RequestInit = {}): Promi
   });
   if (response.status === 401) {
     if (typeof window !== "undefined") {
-      sessionStorage.removeItem("uiu-admin-authenticated");
       sessionStorage.removeItem("uiu-admin-token");
       window.location.href = "/login";
     }
@@ -28,13 +27,24 @@ export async function adminFetch(path: string, options: RequestInit = {}): Promi
 export async function logoutAdmin() {
   const response=await adminFetch('/auth/logout',{method:'POST'});
   if(!response.ok&&response.status!==401) throw new Error('Unable to revoke session. Please try again.');
-  sessionStorage.removeItem('uiu-admin-authenticated');
   sessionStorage.removeItem('uiu-admin-token');
 }
 
 export function AdminShell({ title, children }: { title: string; children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [ready, setReady] = useState(false);
+
+  const navItems = [
+    { href: "/", label: "Overview" },
+    { href: "/trips", label: "Trips & assignments" },
+    { href: "/routes", label: "Routes" },
+    { href: "/schedules", label: "Schedules" },
+    { href: "/drivers", label: "Drivers" },
+    { href: "/buses", label: "Buses" },
+    { href: "/contacts", label: "Contacts" },
+    { href: "/reports", label: "Reports" },
+  ];
 
   useEffect(() => {
     if (!sessionStorage.getItem("uiu-admin-token")) {
@@ -51,18 +61,22 @@ export function AdminShell({ title, children }: { title: string; children: React
       <aside className="sidebar">
         <div className="brand"><span className="brand-mark">U</span><span>UIU Shuttle</span></div>
         <nav>
-          <a href="/">Overview</a>
-          <a href="/trips">Live trips</a>
-          <a href="/routes">Routes & stops</a>
-          <a href="/schedules">Schedules</a>
-          <a href="/drivers">Drivers</a>
-          <a href="/buses">Buses</a>
-          <a href="/contacts">Contacts</a>
-          <a href="/reports">Reports</a>
+          {navItems.map((item) => (
+            <a key={item.href} href={item.href} className={pathname === item.href ? "active" : undefined}>
+              {item.label}
+            </a>
+          ))}
         </nav>
-        <div className="sidebar-footer">Service status requires verification</div>
+        <div className="sidebar-footer"><span className="status-dot" />Live operations</div>
       </aside>
       <section className="content">
+        <nav className="mobile-nav">
+          {navItems.map((item) => (
+            <a key={item.href} href={item.href} className={pathname === item.href ? "active" : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
         <header className="topbar">
           <div><p className="eyebrow">Management portal</p><h1>{title}</h1></div>
           <button className="logout-button" onClick={async () => {
@@ -77,10 +91,19 @@ export function AdminShell({ title, children }: { title: string; children: React
 }
 
 export function DataTable({ columns, rows }: { columns: string[]; rows: string[][] }) {
+  const gridStyle = { gridTemplateColumns: `repeat(${Math.max(1, columns.length)}, minmax(0, 1fr))` };
   return (
     <div className="data-table">
-      <div className="data-row data-head">{columns.map((column) => <strong key={column}>{column}</strong>)}</div>
-      {rows.length ? rows.map((row, index) => <div className="data-row" key={`${row[0]}-${index}`}>{row.map((cell, cellIndex) => <span key={`${cell}-${cellIndex}`}>{cell}</span>)}</div>) : <div className="empty-state">No records found.</div>}
+      <div className="data-row data-head" style={gridStyle}>
+        {columns.map((column) => <strong key={column}>{column}</strong>)}
+      </div>
+      {rows.length
+        ? rows.map((row, index) => (
+            <div className="data-row" style={gridStyle} key={`${row[0]}-${index}`}>
+              {row.map((cell, cellIndex) => <span key={`${cell}-${cellIndex}`}>{cell}</span>)}
+            </div>
+          ))
+        : <div className="empty-state">No records found.</div>}
     </div>
   );
 }
@@ -90,7 +113,7 @@ export function useApi<T>(path: string) {
   useEffect(()=>{
     let active=true;const controller=new AbortController();
     (async()=>{
-      const paged=['/students','/drivers','/routes','/buses','/contacts','/schedules','/assignments','/trips/active','/reports/summary'].includes(path);
+      const paged=['/drivers','/routes','/buses','/contacts','/schedules','/assignments','/trips/active','/reports/summary'].includes(path);
       const items:unknown[]=[];let cursor='';
       for(let page=0;page<50;page++){
         const url=paged?`${path}?limit=200${cursor?`&after=${encodeURIComponent(cursor)}`:''}`:path;

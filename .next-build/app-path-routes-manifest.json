@@ -1,12 +1,12 @@
 {
   "/_not-found/page": "/_not-found",
+  "/buses/page": "/buses",
   "/contacts/page": "/contacts",
+  "/drivers/page": "/drivers",
   "/login/page": "/login",
   "/page": "/",
   "/reports/page": "/reports",
   "/routes/page": "/routes",
-  "/drivers/page": "/drivers",
-  "/buses/page": "/buses",
-  "/trips/page": "/trips",
-  "/schedules/page": "/schedules"
+  "/schedules/page": "/schedules",
+  "/trips/page": "/trips"
 }

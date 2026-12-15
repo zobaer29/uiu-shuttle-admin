@@ -40,7 +40,6 @@ export default function LoginPage() {
         throw new Error("This account cannot access the admin portal");
       }
 
-      sessionStorage.setItem("uiu-admin-authenticated", "true");
       sessionStorage.setItem("uiu-admin-token", result.access_token);
       router.replace("/");
     } catch (loginError) {

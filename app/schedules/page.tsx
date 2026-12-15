@@ -179,9 +179,9 @@ export default function SchedulesPage() {
   });
 
   return (
-    <AdminShell title="Time Schedule of Shuttle Services">
+    <AdminShell title="Schedules">
       <p className="page-intro">
-        Manage official PDF timetables and published departure schedules. Any updates uploaded here are automatically synced to student and driver apps in real time.
+        Manage the official PDF timetable and route departure times.
       </p>
 
       {message && <p className="form-message" style={{ padding: "10px 14px", background: "#eaf4ed", borderRadius: 8 }}>{message}</p>}

@@ -1,1 +1,1 @@
-self.__REACT_LOADABLE_MANIFEST="{}";
+self.__REACT_LOADABLE_MANIFEST='{"app/live-fleet-map.tsx -> leaflet":{"id":5027,"files":["static/chunks/d0deef33.cac6acee3fffe7af.js"]}}';

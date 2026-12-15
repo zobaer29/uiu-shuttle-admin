@@ -1,3 +1,4 @@
 .env*.local
 .next
+.next-build/cache
 node_modules
